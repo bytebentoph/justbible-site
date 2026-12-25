@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://justbible.site/sitemap.xml
