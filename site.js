@@ -25,23 +25,57 @@
 
   // Scroll-linked progress, exposed to CSS as --p (0 to 1)
   var linked = all("[data-p]"), top = d.querySelector(".top"), queued = false;
-  var home = root.classList.contains("home"), darks = all("main > .ink, main > .dn");
+  var home = root.classList.contains("home"), hero = d.querySelector(".hero"), dn = d.querySelector(".dn"), tales = d.querySelector(".tales");
+  var now = -1, goal = 0, easing = false, last = 0, speed = 0;
+  function clamp(v) { return Math.max(0, Math.min(1, v)); }
+  // Follows the scroll near day and near night, and never rests in between
+  function lean(v) { return v < 0.5 ? v * 0.24 : 1 - (1 - v) * 0.24; }
+  function span(v, a, b) { v = clamp((v - a) / (b - a)); return v * v * (3 - 2 * v); }
+  // Paper, late sun, umber, night. Going through warm tones keeps the middle from turning grey
+  var sky = [[0, 244, 239, 231], [0.28, 226, 207, 182], [0.5, 128, 98, 76], [0.72, 56, 41, 33], [1, 21, 17, 14]];
+  function mix(a, b, k) { return "rgb(" + a.map(function (v, i) { return Math.round(v + (b[i] - v) * k); }) + ")"; }
+  function light(p) {
+    var i = 1, s = root.style; while (i < 4 && p > sky[i][0]) i++;
+    var a = sky[i - 1], b = sky[i], ink = span(p, 0.42, 0.54);
+    s.setProperty("--bg", mix(a.slice(1), b.slice(1), (p - a[0]) / (b[0] - a[0])));
+    s.setProperty("--ink", mix([30, 25, 21], [243, 235, 224], ink));
+    // Quiet text borrows full strength while the background passes the middle tones
+    var mid = span(p, 0.1, 0.36) * (1 - span(p, 0.62, 0.92));
+    s.setProperty("--muted", mix(ink < 0.5 ? [102, 91, 79] : [179, 165, 150], ink < 0.5 ? [30, 25, 21] : [243, 235, 224], mid));
+    s.setProperty("--accent", mix(ink < 0.5 ? [143, 82, 54] : [219, 160, 124], ink < 0.5 ? [30, 25, 21] : [243, 235, 224], mid));
+    s.setProperty("--deep", mix([233, 225, 212], [36, 29, 24], span(p, 0.3, 0.7)));
+    s.setProperty("--line", ink < 0.5 ? "rgba(60,42,25,.16)" : "rgba(243,220,195,.17)");
+    dn.style.setProperty("--turn", span(p, 0.3, 0.7).toFixed(3));
+    dn.style.setProperty("--day", (1 - span(p, 0.25, 0.45)).toFixed(3));
+    dn.style.setProperty("--night", span(p, 0.5, 0.72).toFixed(3));
+  }
+  // A damped spring, so the light starts and settles softly
+  function ease(at) {
+    var dt = Math.min(32, Math.max(0, at - last)) / 1000; last = at;
+    speed += (42 * (goal - now) - 13 * speed) * dt; now = clamp(now + speed * dt);
+    if (Math.abs(goal - now) < 0.002 && Math.abs(speed) < 0.01) { now = goal; speed = 0; easing = false; } else requestAnimationFrame(ease);
+    light(now);
+  }
   function tick() {
     queued = false;
     var vh = innerHeight;
     top.classList.toggle("on", scrollY > 24);
-    // The bar takes the tone of whatever is under it
-    top.classList.toggle("dark", home && darks.some(function (e) {
-      var r = e.getBoundingClientRect();
-      // the hero and the close are already paper-coloured at the edge they fade into
-      var a = e.classList.contains("end") ? -60 : 38, b = e.classList.contains("hero") ? 170 : 38;
-      return r.top < a && r.bottom > b && (!e.dataset.p || e.dataset.p !== "pin" || -r.top / (r.height - vh) > 0.24);
-    }));
+    if (home) {
+      // Over the painted hero the bar is light on dark; elsewhere it follows the page
+      var h = hero.getBoundingClientRect();
+      top.classList.toggle("dark", h.bottom > 170);
+      // Dusk falls while the phone crosses the middle of the screen; dawn follows the stories
+      var n = dn.getBoundingClientRect(), t = tales.getBoundingClientRect();
+      var dusk = (vh * 0.76 - (n.top + n.height / 2)) / (vh * 0.4), dawn = (vh * 0.95 - t.bottom) / (vh * 0.4);
+      goal = lean(Math.min(clamp(dusk), 1 - clamp(dawn)));
+      if (calm) goal = Math.round(goal);
+      if (now < 0 || calm) { now = goal; light(now); } else if (now !== goal && !easing) { easing = true; last = performance.now(); requestAnimationFrame(ease); }
+    }
     if (calm) return;
     linked.forEach(function (e) {
       var r = e.getBoundingClientRect();
       if (r.bottom < -vh || r.top > vh * 2) return;
-      var k = e.dataset.p, p = k === "pin" ? -r.top / (r.height - vh) : k === "exit" ? -r.top / r.height : (vh * 0.72 - r.top) / (vh * 0.62);
+      var k = e.dataset.p, p = k === "exit" ? -r.top / r.height : (vh * 0.72 - r.top) / (vh * 0.62);
       e.style.setProperty("--p", Math.max(0, Math.min(1, p)).toFixed(4));
     });
   }
@@ -51,7 +85,6 @@
   tick();
 
   // Hero: painted pieces lean gently with the pointer
-  var hero = d.querySelector(".hero");
   if (hero && !calm && matchMedia("(hover: hover) and (pointer: fine)").matches) {
     var x = 0, y = 0, tx = 0, ty = 0, moving = false;
     var step = function () {
