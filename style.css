@@ -278,6 +278,30 @@ h3{font:500 24px/1.3 var(--serif);letter-spacing:-.012em}
 .switch [aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(30,18,8,.12)}
 .t-web,html[data-t=web] .t-kjv{display:none}
 html[data-t=web] .t-web{display:inline}
+/* the site's own writing, under the verses */
+.notes{margin-top:72px;padding-top:12px;border-top:1px solid var(--line);font-size:18px;line-height:1.65}
+.notes h2{margin:52px 0 16px;font-size:30px;line-height:1.16}
+.notes details,details.before{border-bottom:1px solid var(--line)}
+.notes summary,.before summary{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:18px 0;cursor:pointer;list-style:none}
+.notes summary::-webkit-details-marker,.before summary::-webkit-details-marker{display:none}
+.notes summary::after,.before summary::after{content:"";flex:none;width:9px;height:9px;margin-right:4px;border:solid var(--accent);border-width:0 2px 2px 0;rotate:45deg;transition:rotate .3s var(--ease)}
+.notes [open] summary::after,.before[open] summary::after{rotate:225deg}
+.notes details p,.before p{padding-bottom:22px}
+.notes h3{font-size:21px;line-height:1.3}
+.notes p+p,.notes li+li{margin-top:14px}
+.notes .big{font:500 24px/1.3 var(--serif);color:var(--accent)}
+.notes .big a,.notes .ref a{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.notes blockquote{font:500 26px/1.4 var(--serif);letter-spacing:-.014em;text-wrap:pretty}
+.notes .ref{margin:12px 0 14px}
+details.before{border-top:1px solid var(--line)}.before summary{padding:14px 0;color:var(--ink);font-weight:500;font-size:17px}
+.notes .tips li{padding-left:22px;position:relative}
+.notes .tips li::before{content:"";position:absolute;left:0;top:.72em;width:9px;height:1.5px;background:var(--accent)}
+.notes dl div{display:grid;grid-template-columns:minmax(110px,3fr) 9fr;gap:20px;padding:13px 0;border-bottom:1px solid var(--line)}
+.notes dt{font:500 19px/1.5 var(--serif)}
+.help{margin:0 0 28px;padding:16px 18px;border-radius:14px;background:var(--deep);font-size:16px;line-height:1.55}.notes .help{margin:36px 0 0}
+.help a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.before{margin-bottom:44px;font-size:18px;line-height:1.65;color:var(--muted)}
+@media (max-width:520px){.notes{margin-top:56px;font-size:17px}.notes dl div{grid-template-columns:1fr;gap:2px}.notes h2{font-size:27px}}
 .passage{font:400 20px/1.75 var(--serif)}
 .passage .none{color:var(--muted);font-style:italic}
 .passage p+p{margin-top:.6em}
@@ -292,7 +316,8 @@ html[data-t=web] .t-web{display:inline}
 .pager small{display:block;font:400 14px/1.5 var(--ui);color:var(--muted)}
 .pager a:hover{color:var(--accent)}
 .next h2{font-size:34px;margin-bottom:24px}
-.next{padding-bottom:var(--sec)}
+.next{padding-bottom:clamp(56px,6vw,88px)}
+.reader .next{padding:72px 0 0}
 .chapters{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:10px}
 .chapters a{display:grid;place-items:center;aspect-ratio:1;border-radius:14px;background:var(--deep);font:500 19px/1 var(--serif);transition:background .25s,color .25s}
 .chapters a:hover{background:var(--accent);color:var(--on-accent)}
