@@ -67,15 +67,15 @@ h3{font:500 24px/1.3 var(--serif);letter-spacing:-.012em}
 .split .passage.enter,.reader .passage.enter{animation-delay:.08s}
 
 /* hero: painted pieces stacked by depth. --k is how far a piece drifts on scroll, --m on pointer */
-.hero{position:relative;isolation:isolate;padding:clamp(116px,15svh,184px) 0 clamp(56px,9svh,120px);overflow:clip;text-align:center;--w:min(390px,37svh,27vw)}
+.hero{position:relative;isolation:isolate;padding:clamp(116px,15svh,184px) 0 clamp(56px,9svh,120px);overflow-x:clip;text-align:center;--w:min(390px,37svh,27vw)}
 .heaven,.drapes{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .heaven{z-index:-1}
-.drapes{z-index:1}
+.drapes{z-index:1;--fade:linear-gradient(0deg,transparent 1%,rgba(0,0,0,.08) 5%,rgba(0,0,0,.3) 10%,rgba(0,0,0,.65) 16%,rgba(0,0,0,.9) 22%,#000 28%);-webkit-mask-image:var(--fade);mask-image:var(--fade)}
 .pc{position:absolute;display:block;transform:translate3d(calc(var(--mx,0)*var(--m,0)*1px),calc(var(--p,0)*var(--k,0)*1px + var(--my,0)*var(--m,0)*.6px),0);will-change:transform}
 .pc img{width:100%;height:auto}
 .sky{inset:-2% -1% 0;--k:160}
 .sky img{height:100%;object-fit:cover;object-position:50% 100%;animation:dawn 2.4s ease both}
-.heaven::after{content:"";position:absolute;inset:0;background:radial-gradient(60% 46% at 50% 22%,rgba(12,16,26,.5),transparent),linear-gradient(0deg,#f4efe7 1%,rgba(244,239,231,.72) 6%,transparent 17%)}
+.heaven::after{content:"";position:absolute;inset:0;background:radial-gradient(60% 46% at 50% 22%,rgba(12,16,26,.5),transparent),linear-gradient(0deg,#f4efe7 1%,rgba(244,239,231,.92) 4%,rgba(244,239,231,.68) 8%,rgba(244,239,231,.34) 13%,rgba(244,239,231,.1) 18%,transparent 23%)}
 .cloud.far{width:min(34vw,820px);left:1vw;top:25%;opacity:.7;--k:110;--m:-8}
 .cloud.near{width:min(29vw,680px);right:-4vw;top:13%;opacity:.8;--k:60;--m:-14}
 .cloud.near img{animation-delay:-14s;scale:-1 1}
@@ -87,6 +87,7 @@ h3{font:500 24px/1.3 var(--serif);letter-spacing:-.012em}
 @keyframes hover{to{transform:translateY(-14px) rotate(-2deg)}}
 .bank{width:max(62vw,560px);bottom:-3vw;--k:-40;--m:10}
 .bank.left{left:-8vw}.bank.right{right:-8vw}
+.bank img{-webkit-mask-image:linear-gradient(90deg,#000 70%,transparent);mask-image:linear-gradient(90deg,#000 70%,transparent)}
 .bank.right img{scale:-1 1}
 .hero .bound{position:relative}
 .hero h1{font-size:clamp(44px,6.2vw,104px);line-height:1.02;letter-spacing:-.036em}
@@ -102,7 +103,7 @@ h3{font:500 24px/1.3 var(--serif);letter-spacing:-.012em}
 .angel-right img{animation:in-r 1.7s var(--ease) .55s both}
 @keyframes in-l{from{opacity:0;transform:translate(-70px,50px)}}
 @keyframes in-r{from{opacity:0;transform:translate(70px,50px)}}
-.curtain{top:-2%;height:104%;width:clamp(150px,19vw,470px);--k:-50;--m:-22}
+.curtain{top:-2%;height:112%;width:clamp(150px,19vw,470px);--k:-50;--m:-22}
 .curtain img{height:100%;transform-origin:0 0;animation:draw 2.4s cubic-bezier(.6,0,.1,1) both}
 .curtain.left{left:-26px}
 .curtain.right{right:-26px;scale:-1 1}
