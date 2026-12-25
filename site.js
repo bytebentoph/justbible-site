@@ -33,7 +33,9 @@
     // The bar takes the tone of whatever is under it
     top.classList.toggle("dark", home && darks.some(function (e) {
       var r = e.getBoundingClientRect();
-      return r.top < 38 && r.bottom > 38 && (!e.dataset.p || e.dataset.p !== "pin" || -r.top / (r.height - vh) > 0.24);
+      // the hero and the close are already paper-coloured at the edge they fade into
+      var a = e.classList.contains("end") ? -60 : 38, b = e.classList.contains("hero") ? 170 : 38;
+      return r.top < a && r.bottom > b && (!e.dataset.p || e.dataset.p !== "pin" || -r.top / (r.height - vh) > 0.24);
     }));
     if (calm) return;
     linked.forEach(function (e) {
@@ -62,6 +64,13 @@
       if (!moving) { moving = true; requestAnimationFrame(step); }
     }, { passive: true });
   }
+
+  // Phones: the dots follow the swiped app screens
+  var row = d.querySelector(".trio-row"), dots = all(".dots i");
+  if (row && dots.length) row.addEventListener("scroll", function () {
+    var n = Math.round(row.scrollLeft / Math.max(1, row.scrollWidth - row.clientWidth) * (dots.length - 1));
+    dots.forEach(function (o, i) { o.classList.toggle("on", i === n); });
+  }, { passive: true });
 
   // Home: translation tabs
   var tabs = all(".vtabs button");
